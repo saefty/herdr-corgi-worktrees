@@ -188,6 +188,34 @@ menu is the mod's own copy in a popup (`props.menu`); its entries are commands t
   window reached the real `open` here. For such a window set `"dryRun": true` in the settings or put a file
   `editor.dry-run` into its Herdr home; a click waits for the settings and starts nothing.
 
+## Behavior to preserve
+
+These must still work after any change. The person relies on them, and other mods read the keys and call the
+commands (PROVIDERS.md has the details).
+
+- The mod only reads git on disk: it never fetches, never writes to a repo, and never reaches the network.
+- "Needs me" groups checkouts into Not pushed, Changed this week, and the folded rest with its reasons.
+- A repo without any remote counts as "no remote", never as "not pushed".
+- "merged, can go" appears only with proof from a merged PR whose head is still the branch's commit, or a gone
+  upstream, never from ancestry.
+- A click on a row goes to the space on that checkout, or opens a new space there.
+- The list from the last run shows at once on the next start, before any git call.
+- ↻ with nothing changed starts one process, and only checkouts whose fingerprint changed get a `git status`.
+- The panel watches at most 32 folders and cancels a watch when its repo is no longer in use or the panel is hidden.
+- `worktrees.api` is `{version: 1}` from the start, and `worktrees.count` keeps its shape `{total, contexts, none,
+  at}` with numbers only.
+- `goto.items.worktrees` keeps its row shape, and the last copy that closes sets it to `null`.
+- PR marks come only from `worktrees.prs.<provider>` in the shape PROVIDERS.md gives, and a mark's `url` is used only
+  when it is `https://`.
+- A provider's `{branch}`, `{repo}` and `{url}` are filled into each argument separately and never reach a shell.
+- Without a `goto.context` hook everything is listed, and with `current` set only that context's checkouts show.
+- The `worktrees.<command>` and `worktrees.h-<command>` names in PROVIDERS.md keep working for keys and scripts.
+- The history view still opens from another mod with `tab.new` and the props `history`, `name`, `branch`, `slug` and
+  `context`.
+- `editor.choice` keeps its shape, and a click on an editor link starts exactly one program, or none with `dryRun`
+  or an `editor.dry-run` file.
+- Every key in `worktrees.config.json` stays optional with the default PROVIDERS.md lists.
+
 **Done when:** `herdr-app check mods/worktrees` passes, `node --test mods/worktrees/test_model.mjs
 mods/worktrees/test_graph.mjs` passes, "History ↗" on `atlas-platform` in the demo shows main as the left lane
 with six branches beside it and folds like "· 9 commits ·", and
