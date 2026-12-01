@@ -1,73 +1,77 @@
 # Corgi · Worktrees for Herdr
 
-<h3 align="center">See which of your git checkouts hold work that exists only on this machine, and read a repo's history as a drawn tree: branches as colored lanes, long names kept readable, merged history folded away.</h3>
-
-<p align="center"><img src="preview.png" width="88%" alt="A repo's history as a drawn tree next to the Herdr sidebar" /></p>
-
-<p align="center"><sub>Every picture is the real app in a test window with invented repos and data from <code>demo/</code>.</sub></p>
+<p align="center"><img src="docs/screenshots/hero.webp" width="100%" alt="Corgi Worktrees: the panel with Not pushed and Changed this week, and a repo's history drawn as a tree" /></p>
 
 <p align="center"><sub>✓&nbsp;Free,&nbsp;MIT &nbsp;·&nbsp; ✓&nbsp;Runs&nbsp;locally,&nbsp;never&nbsp;fetches &nbsp;·&nbsp; ✓&nbsp;herdr-app&nbsp;0.1.16+</sub></p>
 
 Part of [Corgi](https://github.com/saefty/herdr-corgi), a set of Herdr mods that plug into each other.
 
 Two views for Herdr. A side panel over every git checkout under your code folders, including the worktrees agents
-work in. And a history view of one repo, drawn instead of typed: no `git log --graph` in a terminal with lines made
-of characters and branch names that wrap. Both read git on your disk and nothing else: they never fetch, and they
-never write to a repo.
+work in, that tells you which of them hold work that exists only on this machine. And a history view of one repo,
+drawn instead of typed: no `git log --graph` in a terminal with lines made of characters and branch names that
+wrap. Both read git on your disk and nothing else: they never fetch, and they never write to a repo.
 
-## Use cases
+Every picture on this page is the real app in a test window with invented repos and data from `demo/`.
 
-The two things the panel is for:
+## The tour
 
-- **See your open work in progress.** "Not pushed" lists every repo with commits that are only on this machine,
-  the newest first, with the branch and how many commits; a branch that was never pushed counts too. "Changed this
-  week" lists the checkouts with uncommitted changes to tracked files from the last seven days. The worktrees
-  agents work in are listed with the repo they belong to and marked "agent worktree", so three commits on
+### Not pushed and Changed this week
+
+**Which of my checkouts hold work that is only on this machine?** The panel answers in two short lists, newest
+first, with one sentence on top that counts them.
+
+![The panel on the right of a Herdr window: 4 repos not pushed, 5 checkouts changed this week, the older rest folded](docs/screenshots/lists.webp)
+
+- "Not pushed" lists every repo with commits that are only on this machine, with the branch and how many commits;
+  a branch that was never pushed counts too.
+- "Changed this week" lists the checkouts with uncommitted changes to tracked files from the last seven days.
+- Agents' worktrees are listed with their repo and marked "agent worktree", so three commits on
   `agent/fix-timeouts` do not stay behind when the worktree is removed. Old leftovers are folded away below, with
   a count and the reason.
+
+### Branches, pull requests and your editor
+
+**What can go, what is still waiting, and where do I open it?** ▸ on a row opens the repo's branch card: every
+local branch against main, with its pull request, its worktree and a link to your editor.
+
+![The branch card of orbit-api: agents' worktrees with "VS ↗" links, a stack of two pull requests, two branches marked "merged, can go", and "IntelliJ ↗ ▾" for the Maven project](docs/screenshots/branch-card.webp)
+
+- Each branch shows ahead and behind as bars, its age, its worktree and its pull request (draft, open, merged);
+  branches stacked on each other are indented. "merged, can go" appears only with proof: its pull request is
+  merged and the branch is still that PR's head, or its upstream is gone.
+- "VS ↗" or "IJ ↗" opens a checkout in VS Code or IntelliJ IDEA (Cursor and Zed too). A Maven or Gradle project
+  gets IntelliJ, anything else and every worktree VS Code; ▾ or a right click offers the others, and a pick is kept
+  per repo.
+- "History ↗" opens the repo's history with this branch picked, "Open space ↗" goes to its space.
+
+### History as a drawn tree
+
+**What happened on this branch?** The history view draws a repo's history: a colored lane per branch, a dot per
+commit, round bends where branches fork and merge, and merged history folded until you click it.
+
+![The history of atlas-platform: branches as colored lanes, pull request marks, folded merged history and a picked commit's details below](docs/screenshots/history.webp)
+
+- Long branch names lose their middle, never their ends, and never wrap; chips show the pull request and whether
+  the remote branch is on the same commit.
+- A click on a commit shows its message, author, date and changed files; "Open diff ↗" runs `git show` in a pane.
+- Branches, This branch or All commits, and a filter on subject or branch name.
+
+## More
+
+Other things the panel answers:
+
+- **Take me there.** A click on a row goes to the space that is open on that checkout, or opens one.
 - **Open a worktree in your editor.** Point at a row and a short link appears at its end: "IJ ↗" opens that
   checkout in IntelliJ IDEA, "VS ↗" in VS Code. The branch card (▸ on a row) has the same link with the editor's
   full name, and one for each branch that is checked out in another worktree. The ▾ next to a link, or a right
   click on a row, offers the other installed editors; what you pick is kept for that repo, separately for its
   main checkout and for its worktrees.
+- **A narrow pane.** Below 560 px the history view drops the hash and the author and sets the lanes closer
+  together.
+- **What can go?** "merged, can go" appears only with proof. Ancestry alone is none: a squash merge leaves the
+  branch unmerged by ancestry.
 
-It also answers these:
-
-- **What can go?** The branch card shows every local branch against main: ahead, behind, its age, its worktree
-  and its pull request. "merged, can go" appears only with proof.
-- **Take me there.** A click on a row goes to the space that is open on that checkout, or opens one.
-- **What happened on this branch?** "History ↗" opens the repo's history as a drawn tree, with merged history
-  folded until you click it.
-
-## Screenshots
-
-![The history view: every unmerged branch against main, merged history folded](docs/screenshots/history.png)
-
-![A commit picked: its message, author, date and changed files](docs/screenshots/history-details.png)
-
-![All commits: merged side branches drawn with their bends](docs/screenshots/history-all.png)
-
-![This branch: one branch and the base it forked from](docs/screenshots/history-branch.png)
-
-![Filtered by "checkout"](docs/screenshots/history-filter.png)
-
-![The history view in a narrow pane: no hash, no author, lanes closer together](docs/screenshots/history-narrow.png)
-
-![The list at 380 px: Not pushed, Changed this week, and the folded rest](docs/screenshots/needs-me.png)
-
-![A repo's branch card: bars against main, a stack of two pull requests, a merged branch](docs/screenshots/branch-card.png)
-
-![Every checkout by folder](docs/screenshots/all.png)
-
-![One of two contexts shown](docs/screenshots/context.png)
-
-![The branch card's editor links: "VS ↗" on each worktree, "IntelliJ ↗ ▾" for the Maven project's folder](docs/screenshots/editor-links.png)
-
-![After a click the link says "Opening VS Code …"; the demo home makes it a dry run](docs/screenshots/editor-opening.png)
-
-![The ▾ menu of a worktree's link: the suggested editor, the other one, the project folder, Copy path](docs/screenshots/editor-menu.png)
-
-## Features
+Everything it does, in detail:
 
 - Three lists: **Not pushed** (commits only on this machine), **Changed this week** (tracked files touched in the
   last 7 days), **Older or untracked only** (folded: older changes, only untracked files, only behind, only a
