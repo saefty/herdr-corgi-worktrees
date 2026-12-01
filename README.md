@@ -6,16 +6,17 @@
 
 Part of [Corgi](https://github.com/saefty/herdr-corgi), a set of Herdr mods that plug into each other.
 
-Two views for Herdr. A side panel over every git checkout under your code folders, including the worktrees agents
-work in, that tells you which of them hold work that exists only on this machine. And a history view of one repo,
-drawn instead of typed: no `git log --graph` in a terminal with lines made of characters and branch names that
-wrap. Both read git on your disk and nothing else: they never fetch, and they never write to a repo.
+Two views for Herdr. A side panel lists every git checkout under your code folders, including the worktrees agents
+work in, and shows which of them hold work that exists only on this machine. A history view draws one repo's
+history with a colored lane per branch and branch names that never wrap, where `git log --graph` in a terminal
+draws its lines from characters. Both read git on your disk and nothing else: they never fetch and never write to
+a repo.
 
 Every picture on this page is the real app in a test window with invented repos and data from `demo/`.
 
-## The tour
+## What it does
 
-### Not pushed and Changed this week
+### Find work that is only on this machine
 
 **Which of my checkouts hold work that is only on this machine?** The panel answers in two short lists, newest
 first, with one sentence on top that counts them.
@@ -29,22 +30,22 @@ first, with one sentence on top that counts them.
   `agent/fix-timeouts` do not stay behind when the worktree is removed. Old leftovers are folded away below, with
   a count and the reason.
 
-### Branches, pull requests and your editor
+### Branch card
 
-**What can go, what is still waiting, and where do I open it?** ▸ on a row opens the repo's branch card: every
+**Which branches can go, and where do I open them?** ▸ on a row opens the repo's branch card: every
 local branch against main, with its pull request, its worktree and a link to your editor.
 
 ![The branch card of orbit-api: agents' worktrees with "VS ↗" links, a stack of two pull requests, two branches marked "merged, can go", and "IntelliJ ↗ ▾" for the Maven project](docs/screenshots/branch-card.webp)
 
 - Each branch shows ahead and behind as bars, its age, its worktree and its pull request (draft, open, merged);
   branches stacked on each other are indented. "merged, can go" appears only with proof: its pull request is
-  merged and the branch is still that PR's head, or its upstream is gone.
+  merged and the branch is still that pull request's head, or its upstream is gone.
 - "VS ↗" or "IJ ↗" opens a checkout in VS Code or IntelliJ IDEA (Cursor and Zed too). A Maven or Gradle project
   gets IntelliJ, anything else and every worktree VS Code; ▾ or a right click offers the others, and a pick is kept
   per repo.
 - "History ↗" opens the repo's history with this branch picked, "Open space ↗" goes to its space.
 
-### History as a drawn tree
+### History view
 
 **What happened on this branch?** The history view draws a repo's history: a colored lane per branch, a dot per
 commit, round bends where branches fork and merge, and merged history folded until you click it.
@@ -54,13 +55,13 @@ commit, round bends where branches fork and merge, and merged history folded unt
 - Long branch names lose their middle, never their ends, and never wrap; chips show the pull request and whether
   the remote branch is on the same commit.
 - A click on a commit shows its message, author, date and changed files; "Open diff ↗" runs `git show` in a pane.
-- Branches, This branch or All commits, and a filter on subject or branch name.
+- Pick Branches, This branch or All commits, and filter on subject or branch name.
 
-## More
+## Details
 
-Other things the panel answers:
+Other things the panel does:
 
-- **Take me there.** A click on a row goes to the space that is open on that checkout, or opens one.
+- **Go to the checkout.** A click on a row goes to the space that is open on that checkout, or opens one.
 - **Open a worktree in your editor.** Point at a row and a short link appears at its end: "IJ ↗" opens that
   checkout in IntelliJ IDEA, "VS ↗" in VS Code. The branch card (▸ on a row) has the same link with the editor's
   full name, and one for each branch that is checked out in another worktree. The ▾ next to a link, or a right
@@ -68,8 +69,8 @@ Other things the panel answers:
   main checkout and for its worktrees.
 - **A narrow pane.** Below 560 px the history view drops the hash and the author and sets the lanes closer
   together.
-- **What can go?** "merged, can go" appears only with proof. Ancestry alone is none: a squash merge leaves the
-  branch unmerged by ancestry.
+- **Branches that can go.** "merged, can go" appears only with proof. Ancestry alone is not proof: after a squash
+  merge, git still sees the branch as unmerged.
 
 Everything it does, in detail:
 
@@ -112,7 +113,7 @@ Everything it does, in detail:
 - Drag a checkout's row onto a terminal and its folder's path is typed there, quoted and without Enter. The same
   goes for a changed file in a commit's details, when that file is in the checkout now. A click still does what
   it did.
-- The panel is cheap by design. Starting a process is what costs time (a quarter of a second each on some machines), so git
+- The panel starts as few processes as it can. Starting a process is what costs time (a quarter of a second each on some machines), so git
   is asked as rarely as possible: one small helper reads from files which checkouts changed since their last
   `git status`, one process for all of them, and git runs only for those. What was known is kept across app
   starts, so the list is there at once. All checkouts are checked when the panel opens and on ↻; while it stays
@@ -129,13 +130,13 @@ Worktrees, [Go to](https://github.com/saefty/herdr-corgi-goto) and [PR review](h
 
 - With **Go to**, the checkouts that need a look show up there ("orbit-api · feat/login-flow, 3 not pushed") and
   Enter takes you to the space.
-- With **PR review**, a click on a pull request mark opens that PR in the review. The marks themselves come from a
+- With **PR review**, a click on a pull request mark opens that pull request in PR review. The marks themselves come from a
   provider: any mod that knows your pull requests can publish them. The editor you pick for a repo in one of the
   two is the editor in the other.
 - **Your own mod** can publish pull requests, tell which checkout belongs to which of your setups, and show the
   count in a bar. [PROVIDERS.md](mods/worktrees/PROVIDERS.md) has the shapes.
 
-## What's in here
+## Files
 
 - `mods/worktrees/`: the mod. `main.js` is the panel and `history.js` the history view; `model.js`, `status.js`
   and `graph.js` (lanes, folds) are the logic without any UI, each with its tests. `probe.py` is the helper
@@ -156,8 +157,8 @@ A mod can't install programs. Everything the panel runs is on a developer machin
 | `python3` (optional, standard library only) | `probe.py`, the helper that tells from files which checkouts changed. Without it every check starts one `git status` per checkout (and one `stat`): the same list, but about a quarter of a second per checkout on machines where starting a process is slow | part of Xcode's tools, or `brew install python` | `sudo apt install python3` |
 | `less` (optional) | "Open diff ↗" in the history view: git's pager keeps the pane open; without it the pane closes at once | part of macOS | `sudo apt install less` |
 | An editor (optional): VS Code, IntelliJ IDEA, Cursor or Zed | the "Open in your editor" links; without one there are no such links | the app in `/Applications` or `~/Applications` (`brew install --cask visual-studio-code`, `brew install --cask intellij-idea`); JetBrains Toolbox installs there too. On macOS the app is enough, the `code` and `idea` command line tools are not needed | the editor's command line tool in `/usr/bin`, `/usr/local/bin`, `/snap/bin`, `~/.local/bin` or `~/bin`: `code` (`sudo snap install code --classic`), `idea` or `idea.sh`, `cursor`, `zed` |
-| `open` (macOS) | starting the editor: a file opens through the editor's own link (`vscode://file/…`, `idea://open?…`), a folder with `open -a`. Also a pull request mark's click, when no other mod takes it: the PR's `https://` address opens in the browser | part of macOS | not used |
-| `xdg-open` (Linux, optional) | a pull request mark's click, when no other mod takes it: the PR's `https://` address opens in the browser. Without it such a click does nothing | not used | `sudo apt install xdg-utils` |
+| `open` (macOS) | starting the editor: a file opens through the editor's own link (`vscode://file/…`, `idea://open?…`), a folder with `open -a`. Also a pull request mark's click, when no other mod takes it: the pull request's `https://` address opens in the browser | part of macOS | not used |
+| `xdg-open` (Linux, optional) | a pull request mark's click, when no other mod takes it: the pull request's `https://` address opens in the browser. Without it such a click does nothing | not used | `sudo apt install xdg-utils` |
 
 It needs no network, no `gh` and no login. Pull request marks come from other mods, not from a program here.
 The demo scripts (`demo/`) also use `node` and `ffmpeg`; the mod doesn't.
@@ -175,7 +176,7 @@ The demo scripts (`demo/`) also use `node` and `ffmpeg`; the mod doesn't.
 Or tell your agent: `Read ~/.config/herdr-app/AGENTS.md, then add this mod: https://github.com/saefty/herdr-corgi-worktrees/tree/main`
 
 By hand, step by step: copy `mods/worktrees` to `~/.config/herdr-app/mods/`, then run
-`herdr-app check ~/.config/herdr-app/mods/worktrees`. The mod docks nowhere by itself.
+`herdr-app check ~/.config/herdr-app/mods/worktrees`. The mod does not dock itself anywhere.
 
 **As a window:** bind a free key of yours to `mod.open:worktrees` in `~/.config/herdr-app/keys.json`. The same key
 closes it. This repo ships no key, so nothing of yours is rebound. Use the window or a docked block, not both:
@@ -232,10 +233,10 @@ Without touching code:
   while the panel is on screen.
 - **More editors:** `editors` in `worktrees.config.json`.
 
-Changed the code itself? Your edits survive `corgi update`: Corgi merges your version, the old release and the new
+If you change the code itself, `corgi update` keeps your edits: Corgi merges your version, the old release and the new
 one. `corgi diff worktrees` shows what you changed.
 
-## What it does not do
+## Limits
 
 - It never runs `git fetch`. "Behind" and a gone upstream are as fresh as your last fetch, and the panel says so.
 - It never writes: no push, commit, stash or branch delete. You act in the repo's space.
@@ -252,7 +253,7 @@ one. `corgi diff worktrees` shows what you changed.
   hidden it follows the repos that have a space; the others are counted again when the panel is back on screen.
 - A checkout nobody uses is checked when the panel opens and on ↻, not in between: the header says "as of 13:40
   (all 13:05)" then.
-- The helper does not see one thing: a new untracked file two or more folders below any tracked folder, inside a
+- The helper misses one case: a new untracked file two or more folders below any tracked folder, inside a
   folder that existed before and held only ignored files. Shift-click on ↻ asks git for every checkout.
 
 ## Tests
