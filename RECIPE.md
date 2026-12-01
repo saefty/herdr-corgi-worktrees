@@ -1,6 +1,6 @@
 # Corgi · Worktrees
 
-See which of your git checkouts hold work that exists only on this machine, and read a repo's history as a drawn tree: branches as colored lanes, long names kept readable, merged history folded away.
+See which of your git checkouts hold work that exists only on this machine, and read a repo's history as a tree with a colored lane per branch, readable long names and merged history folded away.
 
 A side panel over every git checkout under the person's code folders and the worktrees agents work in. It answers
 one question when it opens: where is work that I could lose or forget? It reads git on disk only, never fetches,
